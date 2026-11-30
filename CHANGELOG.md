@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Skybrush Viewer is now found on the same machine when the SSDP discovery
+  multicast fails with "No route to host" (`EHOSTUNREACH`), e.g. on macOS when
+  Blender has no access to the local network. The add-on now retries via
+  127.0.0.1, as it already does when the machine has no network at all.
+
 ## [5.1.0] - 2026-11-26
 
 ### Added

@@ -4,7 +4,7 @@ current machine and for posting data to it.
 
 from datetime import datetime
 from email.utils import parsedate_to_datetime
-from errno import ECONNREFUSED, ENETUNREACH
+from errno import ECONNREFUSED, EHOSTUNREACH, ENETUNREACH
 from json import load
 from socket import (
     AF_INET,
@@ -219,9 +219,13 @@ class SSDPAppDiscovery:
         try:
             self._sock.sendto(message, ("239.255.255.250", 1900))
         except OSError as ex:
-            if ex.errno == ENETUNREACH:
-                # This may happen if the user is not connected to any network
-                # at all; in this case we retry with 127.0.0.1
+            if ex.errno in (ENETUNREACH, EHOSTUNREACH):
+                # ENETUNREACH happens when the user is not connected to any
+                # network at all. EHOSTUNREACH may happen on macOS even with
+                # a working network, most likely when Blender is not allowed
+                # to access the local network (System Settings, Privacy &
+                # Security, Local Network). In both cases we retry with
+                # 127.0.0.1, which Skybrush Viewer also answers.
                 self._sock.sendto(message, ("127.0.0.1", 1900))
 
         # There may be pending SSDP responses in the queue so we read at most
