@@ -101,7 +101,7 @@ class DroneShowAddonGlobalSettings(AddonPreferences):
             ),
             (
                 "CLOUD",
-                "Skybrush Studio Cloud (experimental)",
+                "Skybrush Studio Cloud",
                 "Skybrush Studio Server in the cloud, with hardware ID based authentication. License required",
             ),
             (
