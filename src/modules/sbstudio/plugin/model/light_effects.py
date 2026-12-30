@@ -485,6 +485,9 @@ def effect_type_supports_randomization(type: str) -> bool:
     return type == "COLOR_RAMP" or type == "IMAGE"
 
 
+NO_FUNCTION_ID = "NONE"
+"""Identifier of the enum item that represents no selected function."""
+
 _reported_load_errors: dict[str, str] = {}
 """The last reported load error of each function file, keyed by the absolute path of
 the file. Used to report each error only once.
@@ -519,8 +522,7 @@ def get_color_function_names(self, context: Context) -> list[tuple[str, str, str
 
     # Always add an empty entry so we have a reasonable default for the case
     # when no module is selected
-    names.insert(0, "")
-    return [(name, name, "") for name in names]
+    return [(NO_FUNCTION_ID, "", ""), *((name, name, "") for name in names)]
 
 
 def object_has_mesh_data(self, obj: Object) -> bool:
@@ -627,7 +629,7 @@ class ColorFunctionProperties(PropertyGroup):
             the loaded function or `None` if the object does not point to a function or
             the module cannot be imported.
         """
-        if not self.path or not self.name:
+        if not self.path or self.name in ("", NO_FUNCTION_ID):
             return None
 
         absolute_path = abspath(self.path)
@@ -658,11 +660,8 @@ class ColorFunctionProperties(PropertyGroup):
             self.name = name
 
     def as_dict(self) -> Jsonable:
-        # TODO: reading self.name invokes error, but why?:
-        # WARN (bpy.rna:1360): pyrna_enum_to_py: current value '0' matches no enum in
-        # 'ColorFunctionProperties', '', 'name'
         return {
-            "name": self.name,
+            "name": "" if self.name == NO_FUNCTION_ID else self.name,
             "path": self.path,
         }
 
