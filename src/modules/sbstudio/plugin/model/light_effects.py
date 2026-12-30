@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import types
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -112,6 +113,7 @@ __all__ = (
     "output_type_supports_mapping_mode",
 )
 
+log = logging.getLogger(__name__)
 
 CONTAINMENT_TEST_AXES = (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)))
 """Pre-constructed vectors for a quick containment test using raycasting and BVH-trees"""
@@ -483,19 +485,37 @@ def effect_type_supports_randomization(type: str) -> bool:
     return type == "COLOR_RAMP" or type == "IMAGE"
 
 
+_reported_load_errors: dict[str, str] = {}
+"""The last reported load error of each function file, keyed by the absolute path of
+the file. Used to report each error only once.
+"""
+
+
 def get_color_function_names(self, context: Context) -> list[tuple[str, str, str]]:
-    names: list[str]
+    names: list[str] = []
 
     if self.path:
         absolute_path = abspath(self.path)
-        module = load_module(absolute_path)
-        names = [
-            name
-            for name in dir(module)
-            if isinstance(getattr(module, name), types.FunctionType)
-        ]
-    else:
-        names = []
+        try:
+            module = load_module(absolute_path)
+        except Exception as ex:
+            # Blender calls this function repeatedly. Log each error only once to
+            # avoid flooding the console.
+            load_error = f"{type(ex).__name__}: {ex}"
+            if _reported_load_errors.get(absolute_path) != load_error:
+                _reported_load_errors[absolute_path] = load_error
+                log.warning(
+                    f"Cannot load color function file {absolute_path!r}: {load_error}"
+                )
+        else:
+            # Report the error again if the file breaks later
+            _reported_load_errors.pop(absolute_path, None)
+
+            names = [
+                name
+                for name in dir(module)
+                if isinstance(getattr(module, name), types.FunctionType)
+            ]
 
     # Always add an empty entry so we have a reasonable default for the case
     # when no module is selected

@@ -239,8 +239,17 @@ def load_module(path: str) -> Any:
 
     Returns:
         the loaded module.
+
+    Raises:
+        ImportError: if the path does not have a Python file extension.
     """
     spec = importlib.util.spec_from_file_location("colors_module", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(
+            f"Not a Python file with a .py extension: {path!r}",
+            path=path,
+        )
+
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
