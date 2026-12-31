@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Blender has no access to the local network. The add-on now retries via
   127.0.0.1, as it already does when the machine has no network at all.
 
+- Light effects no longer flood the console when a color function is missing or
+  cannot be loaded.
+
 ## [5.1.0] - 2026-11-26
 
 ### Added
